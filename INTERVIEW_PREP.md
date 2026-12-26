@@ -1,0 +1,18 @@
+# StudioFlow AI — Interview Preparation
+
+1. **Why Next.js App Router?** It provides full-stack routing and server-side API handlers in one application.
+2. **How are provider keys protected?** `FAL_KEY`, `GEMINI_API_KEY`, and optional `FAL_MODEL_API_KEY` are read only in server routes; the client has no `NEXT_PUBLIC_` key path.
+3. **Which fal SDK is used?** The official Agent-enabled `@fal-ai/client` SDK, pinned to `1.11.0-alpha.4`. Stable `1.11.0` does not expose `client.agent`.
+4. **Which fal key preset does Agent require?** The Agent SDK guide says `AGENT`, but that preset may not appear in the dashboard. fal's custom-permission docs do not identify a specific Agent permission; confirm it with fal rather than guessing. The standard Model API fallback uses the `API` preset.
+5. **How is a creative task submitted?** The server uploads an optional reference image through fal storage and calls `agent.responses.create()` with a scoped workflow instruction, conversation ID, and idempotency key.
+6. **How is progress streamed?** `agent.responses.stream()` yields authoritative Agent response snapshots; the UI surfaces operation state and progress only when fal reports it.
+7. **How are duplicate submissions avoided?** The Agent idempotency key and accepted response ID are persisted. The fallback saves fal's queue request ID and resumes status checks instead of resubmitting.
+8. **How is conversation continuity handled?** fal conversation IDs retain creative follow-ups; Gemini Interactions API IDs retain chat context.
+9. **How are clarifications and approvals handled?** Pending Agent input requests are rendered as questions or approval actions and answered through the SDK.
+10. **How does the fallback work?** After a supported Agent 403, the user can explicitly activate Gemini function-call prompt preparation and a standard fal Model API request: FLUX.1 Schnell (text-to-image), Fibo 2.0 Edit (image editing), Muse Video 2 (text-to-video), or H3 Max (image-to-video). If Gemini preparation fails, a separate action submits the original prompt without retrying Gemini. It uses a separate `FAL_MODEL_API_KEY` client, shows base-rate labels, disables fal queue retries, and may incur charges. It does not satisfy the mandatory fal Agent requirement.
+11. **How is media rendered?** Artifacts and MIME types are mapped by server routes; the UI previews images, video, and audio and provides file links.
+12. **Why use localStorage?** It provides account-free local history, but is device-specific, not synchronized, and can be cleared.
+13. **What is known about credentials?** Environment loading confirms `FAL_KEY`, `FAL_MODEL_API_KEY`, and `GEMINI_API_KEY` are present and none is `NEXT_PUBLIC_`. Presence does not prove the configured key's permissions.
+14. **What remains unverified?** Agent authentication and media output remain unverified. A read-only model queue probe returned 404 for a nonexistent ID, which did not create a generation. The connected fal MCP OAuth account separately reports no credits, but that does not prove the app model key's balance. No upload or paid generation was made.
+15. **What would you improve next?** Add end-user authentication, durable history, usage metering, durable rate limiting, configurable video controls, and pre-submission input-specific price estimation before public deployment.
+16. **What is the actual fal Agent blocker?** The official Agent SDK read-only probe received an upstream HTTP 403 stating the key requires AGENT preset permissions. The dashboard may not expose that preset, and public docs do not identify a custom permission substitute. fal needs to confirm or provision the account/key access; changing to an API-only model key does not fix Agent access.
