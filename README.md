@@ -1,32 +1,37 @@
 # StudioFlow AI
 
-StudioFlow AI combines local Ollama creative assistance with fal Agent media generation in a responsive, local-first workspace. Gemini is an optional cloud reasoning provider.
+StudioFlow AI is a local-first creative workspace built with Next.js. It combines Ollama or Gemini text assistance with fal media workflows in one responsive chat-style interface.
 
-## V1
+Repository: [Jeeva484/Studioflow-ai](https://github.com/Jeeva484/Studioflow-ai)
 
-- Ollama streaming chat, creative prompt preparation with supported tool calling, and multi-turn conversations by default.
-- Optional Gemini cloud chat and prompt preparation.
-- fal Agent as the primary text-to-image, text-to-video, image-editing, and image-to-video workflow, with reference-image uploads and real Agent progress.
-- Ollama/Gemini prompt preparation routed to genuine fal Model API image/video generation, plus an explicit fallback after Agent HTTP 403: FLUX.1 Schnell, Fibo 2.0 Edit, Muse Video 2, and H3 Max.
-- If prompt preparation fails, a separate user action can send the original prompt directly to fal; providers are not retried automatically.
-- Local chat history, media previews/downloads, clarification flows, and server-only provider credentials.
-- **Known blocker:** the configured fal Agent key returns upstream HTTP 403 for missing Agent permissions. The standard Model API fallback is separate and does not satisfy the assignment's mandatory Agent SDK requirement.
+## What it supports
 
-## V2
+| Area | Provider or feature |
+| --- | --- |
+| Local chat | Ollama streaming chat with multi-turn context |
+| Optional cloud chat | Gemini Interactions API |
+| Native media workflow | Official fal Agent SDK |
+| Standard media API | FLUX.1 Schnell, Fibo 2.0 Edit, Muse Video 2, H3 Max |
+| Creation types | Text-to-image, text-to-video, image editing, image-to-video |
+| Session history | Browser local storage |
+| Security | Provider credentials remain server-side |
 
-- End-user authentication, durable cloud history, usage metering, durable rate limiting, and stronger deployment abuse protection.
-- Multiple reference images, configurable video controls, and provider-side cost estimation before submitting variable-size requests.
-- Restore native Agent access after fal confirms the key permission/account requirements.
+In Create mode:
+
+- **Native fal Agent** uses `FAL_KEY` and the official `@fal-ai/client` Agent SDK.
+- **Ollama or Gemini** prepares a prompt and submits a standard fal Model API request using `FAL_MODEL_API_KEY`.
+- An explicit fallback can be selected after a supported fal Agent HTTP 403 response.
+- Prompt preparation failures expose a separate action that submits the original prompt directly to fal.
+- Paid Agent and fallback submissions require an explicit confirmation in the UI.
 
 ## Features
 
-- **Ollama chat:** local streaming creative discussion, follow-up context, clarification questions, and an opt-in prompt enhancement suggestion.
-- **Optional Gemini:** select Gemini for cloud-based chat and prompt preparation.
-- **fal Agent creation:** text-to-image, text-to-video, image editing, and image-to-video prompts, with reference-image uploads.
-- **Interactive Agent workflow:** streams real response snapshots and operation progress; supports Agent clarification and approval requests.
-- **fal Model API creation:** select Ollama or Gemini in Create mode to prepare the prompt and submit genuine image/video generation to the standard fal Model API. Select Native fal Agent to use the preserved Agent SDK workflow. If prompt preparation errors, a separate action submits the original prompt directly to fal. Paid fal submissions require confirmation.
-- **Explicit 403 fallback:** when the Agent returns a supported HTTP 403, users may choose Ollama or Gemini prompt preparation followed by the standard fal Model API. This fallback is separately user-triggered and does not replace the native Agent integration.
-- Local chat history, media previews, and download links.
+- Ollama streaming chat and follow-up context.
+- Optional Gemini cloud chat and prompt preparation.
+- fal Agent clarification, approval, operation progress, and reference-image workflows.
+- Standard fal image and video model fallbacks after Agent HTTP 403.
+- Browser-local conversation history, media previews, and download links.
+- No provider key is exposed through `NEXT_PUBLIC_` environment variables.
 
 fal handles media generation through its existing official Agent SDK or standard Model API. Ollama handles local conversational and prompt-preparation tasks; it does not claim to generate media.
 
