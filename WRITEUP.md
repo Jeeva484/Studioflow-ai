@@ -15,6 +15,19 @@
 - User authentication, durable cloud history, usage metering, durable rate limiting, multiple reference files, and configurable video controls.
 - Public paid-generation deployment should wait for access controls, abuse protection, and usage limits.
 
+## Languages and stack
+
+- **TypeScript/TSX** is the main implementation language for the API routes, shared types, and React UI.
+- **CSS with Tailwind CSS** styles the interface.
+- **JavaScript** is used for the ESLint configuration; **JSON** for package and TypeScript configuration; **Markdown** for documentation.
+- Runtime stack: Node.js, Next.js 16, and React 19. Provider SDKs are Ollama, Google GenAI, and fal.
+
+## Run and deployment
+
+For local development, use Node.js 22.22 or later, install dependencies with `npm ci`, copy `.env.example` to `.env.local`, configure the provider keys, start Ollama and pull `llama3.2` if using local chat, then run `npm run dev` and open `http://localhost:3000`. See [README.md](./README.md) for the full setup and validation steps.
+
+For a hosted demo, the recommended starting point is a Railway Node.js service running the Next.js server (`npm ci && npm run build`, then `npm run start`). This is not a static site: it needs server-side routes and secret environment variables. Hosted Ollama must run separately at an endpoint the app can securely reach; a deployed `localhost` is not the developer's computer. Gemini can be used instead of hosting Ollama. Confirm the host's streaming/request-duration limits for the fal Agent route. Keep the app private or limited to a trusted demo until authentication, rate limiting, and paid-usage protections exist.
+
 ## Design and verification
 
 Gemini provides creative conversation and prompt reasoning; fal Agent remains the primary media workflow. Gemini uses the official `gemini-4-hydrogen` Interactions API, including a constrained `prepare_fal_media_request` function call for fallback prompt preparation. If Gemini preparation is unavailable, the UI offers a separate user-initiated path that submits the original prompt without another Gemini call. Agent uses server-side `FAL_KEY`; the standard model fallback uses a separate `FAL_MODEL_API_KEY` client. Agent response IDs and fallback queue request IDs are retained so status checks resume existing work rather than submitting duplicates. History is local to the browser and is not synchronized. fal's `X-Fal-No-Retry` request header disables automatic queue retries for paid fallback requests.

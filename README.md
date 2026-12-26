@@ -35,21 +35,37 @@ In Create mode:
 
 fal handles media generation through its existing official Agent SDK or standard Model API. Ollama handles local conversational and prompt-preparation tasks; it does not claim to generate media.
 
+## Languages and technology
+
+- **TypeScript and TSX:** primary application language for the Next.js server routes, React interface, and shared types.
+- **CSS:** app styling with Tailwind CSS.
+- **JavaScript:** ESLint configuration (`eslint.config.mjs`).
+- **JSON:** npm and TypeScript configuration.
+- **Markdown:** project documentation.
+
+The app uses Next.js 16, React 19, the official Ollama JavaScript SDK, `@google/genai`, and the Agent-enabled `@fal-ai/client` SDK. See [package.json](./package.json) for exact dependency versions.
+
 ## Requirements and setup
 
 - Node.js 22.22 or later
 - npm
-- Ollama running locally with the `llama3.2` model already available
+- Ollama running locally with the `llama3.2` model available (optional if you use Gemini for chat and prompt preparation)
 - A server-side fal API key authorized to call fal Agent for the selected account
 - (Optional) a Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey)
 - (Optional) a fal API key with the **API** preset for the standard-model fallback
 
 ```bash
-npm install
+npm ci
 cp .env.example .env.local
 ```
 
-Set the server-side configuration in `.env.local`:
+Install Ollama from [ollama.com](https://ollama.com), start its local service, then download the model:
+
+```bash
+ollama pull llama3.2
+```
+
+Edit `.env.local` and set the server-side configuration:
 
 ```text
 OLLAMA_BASE_URL=http://localhost:11434
@@ -71,14 +87,23 @@ The explicit fallback uses `FAL_MODEL_API_KEY` and the standard fal Model API; f
 
 ## Run and validate
 
+Start Ollama if it is not already running. In the project directory, start Next.js:
+
 ```bash
 npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). The app checks the configured Ollama server; if you are using Gemini instead, configure `GEMINI_API_KEY` and select Gemini in the interface.
+
+Run the project checks before sharing or deploying:
+
+```bash
 npm run lint
 npm run typecheck
 npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Ollama chat and prompt enhancement are selected by default. In Create mode, choose Ollama/Gemini to use the standard fal Model API or Native fal Agent to use the Agent SDK. Creating media submits work to fal only after an explicit confirmation and may incur model charges. The fallback is offered after a supported Agent HTTP 403 and also requires confirmation; it uses the selected prompt provider or the original prompt if prompt enhancement is skipped. The button displays the public base rate for the chosen model; actual charges depend on output and model settings.
+In Create mode, choose Ollama/Gemini to use the standard fal Model API or Native fal Agent to use the Agent SDK. Creating media submits work to fal only after an explicit confirmation and may incur model charges. The fallback is offered after a supported Agent HTTP 403 and also requires confirmation; it uses the selected prompt provider or the original prompt if prompt enhancement is skipped. The button displays the public base rate for the chosen model; actual charges depend on output and model settings.
 
 ## Architecture
 
@@ -94,9 +119,23 @@ The fallback shows public base-rate labels ($0.003/MP for FLUX.1 Schnell, $0.04/
 
 ## Deployment notes
 
-Vercel can deploy the app with its standard Next.js project detection, but the deployment must have network access to an Ollama server; `localhost` refers to the deployment host, not the user's Mac. Configure `OLLAMA_BASE_URL`, `OLLAMA_MODEL`, and `FAL_KEY` for the target environment; `GEMINI_API_KEY` and `FAL_MODEL_API_KEY` are optional. No key should be exposed to the browser. The fal account must have Agent/model access and available credits for generation.
+### Recommended: Railway Node.js service
 
-This assignment MVP has no end-user authentication, persistent cloud history, or durable rate limiting. Do not expose it as a public paid-generation service until access control, abuse protection, and usage limits are added. GitHub Actions workflows are not included; use the lint, type-check, and build commands above as deployment gates.
+For a straightforward hosted demo, deploy this as a **server-rendered Next.js/Node.js service** on Railway (not as a static site). Connect the GitHub repository and use:
+
+- Build command: `npm ci && npm run build`
+- Start command: `npm run start`
+- Node.js: 22.22 or later
+
+Set the app's environment variables in the host's service settings: `OLLAMA_BASE_URL`, `OLLAMA_MODEL`, and the provider keys you need (`FAL_KEY`, `GEMINI_API_KEY`, and/or `FAL_MODEL_API_KEY`). Keep them server-side; never add secrets to the repository or prefix them with `NEXT_PUBLIC_`.
+
+**Important:** in a hosted app, `localhost` points to the app container, not your computer. If you want Ollama chat in production, run Ollama on a separate machine/service the app can securely reach, and set `OLLAMA_BASE_URL` to that private/restricted endpoint. Do not expose Ollama's unauthenticated API directly to the public internet. If you do not want to host Ollama, configure Gemini and choose it in the app; Ollama will remain unavailable in the hosted environment.
+
+The app uses streaming API routes, and the Agent route declares a maximum duration of 300 seconds. Confirm the selected hosting plan supports the needed request duration and streaming behavior. Vercel is also an option for a Next.js deployment, especially when using Gemini instead of a local Ollama server, but verify its function duration limits for your plan. Static hosting is not suitable because this app requires server-side API routes and secret credentials.
+
+The configured fal Agent key has previously returned HTTP 403 because fal requires Agent permissions. Resolve that with fal before expecting Native fal Agent media generation to work. Standard fal Model API fallback requires a separately authorized `FAL_MODEL_API_KEY` and available credits.
+
+This assignment MVP has no end-user authentication, persistent cloud history, or durable rate limiting. Keep a deployment private or for a limited demo; do not expose it as a public paid-generation service until access control, abuse protection, and usage limits are added. GitHub Actions workflows are not included; use the lint, type-check, and build commands above as deployment gates.
 
 ## Verification limitations
 
