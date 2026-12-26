@@ -4,6 +4,20 @@ StudioFlow AI is a local-first creative workspace built with Next.js. It combine
 
 Repository: [Jeeva484/Studioflow-ai](https://github.com/Jeeva484/Studioflow-ai)
 
+## Version 1 — Implemented prototype
+
+- Responsive creative chat with streaming responses, follow-up context, local conversation history, media previews, and downloads.
+- Ollama Llama 3.2 and Gemini for conversational intelligence and prompt preparation.
+- Official fal Agent SDK integration with clarification, approval, reference images, and task progress.
+- Optional standard fal Model API fallback for image generation, editing, and video generation, with explicit spending confirmation.
+
+## Version 2 — Prioritized improvements
+
+- Authentication and usage limits to prevent uncontrolled API spending.
+- Cloud conversation storage for cross-device access.
+- Multiple reference files and advanced creative controls.
+- Saved workflows and model selection for repeat creative tasks.
+
 ## What it supports
 
 | Area | Provider or feature |
