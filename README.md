@@ -8,8 +8,8 @@ Repository: [Jeeva484/Studioflow-ai](https://github.com/Jeeva484/Studioflow-ai)
 
 - Responsive creative chat with streaming responses, follow-up context, local conversation history, media previews, and downloads.
 - Ollama Llama 3.2 and Gemini for conversational intelligence and prompt preparation.
-- Official fal Agent SDK integration with clarification, approval, reference images, and task progress.
-- Optional standard fal Model API fallback for image generation, editing, and video generation, with explicit spending confirmation.
+- Official fal Agent SDK integration for clarification, approval, reference images, and task progress; the configured Agent key currently returns HTTP 403 for missing Agent permissions.
+- Optional standard fal Model API fallback for image generation, editing, and video generation, with explicit spending confirmation; paid media generation remains unverified.
 
 ## Version 2 — Prioritized improvements
 

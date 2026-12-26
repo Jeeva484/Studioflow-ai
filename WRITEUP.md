@@ -3,29 +3,27 @@
 
 ## Version 1 — Implemented prototype
 
-- Responsive creative chat with streaming responses, follow-up context, local conversation history, media previews and downloads.
-- Ollama Llama 3.2 and Gemini for conversational intelligence and prompt preparation.
-- Official fal Agent SDK integration with clarification, approval, reference images and task progress.
-- Optional standard fal Model API fallback for image generation, editing and video generation, with explicit spending confirmation.
+- Responsive creative chat with streaming, follow-up context, local history, media previews and downloads.
+- Ollama Llama 3.2 and Gemini for conversation and prompt preparation.
+- Official fal Agent SDK workflow for clarification, approval, reference images and task progress.
+- Optional standard fal Model API fallback, with explicit spending confirmation.
 
 ## Version 2 — Prioritized improvements
 
-- Authentication and usage limits to prevent uncontrolled API spending.
+- Authentication and usage limits to control paid API spending.
 - Cloud conversation storage for cross-device access.
 - Multiple reference files and advanced creative controls.
-- Saved workflows and model selection for repeat creative tasks.
+- Saved workflows and model selection for repeat tasks.
 
-## User problems and product decisions
-Creators should be able to describe an idea, refine it through conversation and receive media without learning multiple generation tools. I prioritized a familiar chat interface, visible task status, conversation history and explicit approval before paid generation.
+## User problems and prioritization
+Creators need to turn an idea into media without learning several generation tools. I prioritized familiar chat, conversational refinement, visible task status, local history and approval before paid requests. Authentication, cross-device history and advanced controls are Version 2 because the prototype focuses on validating the core workflow.
 
-## Implementation and trade-offs
-The application uses Next.js, React, TypeScript, Tailwind CSS, Ollama, Gemini and the official fal SDK. Provider credentials remain server-side. Browser-based storage reduces infrastructure complexity but limits cross-device access.
+## Engineering trade-offs
+Next.js, React and TypeScript provide a responsive UI and server-side provider integrations; credentials stay on the server. Ollama supports local chat, while Gemini offers an optional hosted provider. Browser storage avoids backend persistence complexity but does not sync conversations across devices.
 
 ## Verification and lessons learned
-The project task log reports passing lint, TypeScript checks, production build and invalid-input API checks.
+The fal Agent integration is implemented, but the configured key receives HTTP 403 because the required Agent permission is unavailable. The separate standard fal Model API fallback does not replace the Agent SDK requirement, and paid media generation remains unverified. I learned to validate external SDK access early and to distinguish implemented paths from verified behavior, especially when paid APIs and account permissions are involved.
 
-Native fal Agent authentication returned HTTP 403 because the required Agent permission was unavailable. I implemented a separate standard fal Model API fallback, but paid media generation remains unverified. The fallback does not replace the mandatory Agent SDK requirement.
-
-This project taught me the importance of validating external SDK access early, prioritizing user experience, handling API failures gracefully and distinguishing implementation from verified functionality.
+See [README.md](./README.md) for setup, environment variables, architecture and verification details.
 
 Repository: [https://github.com/Jeeva484/Studioflow-ai](https://github.com/Jeeva484/Studioflow-ai)
